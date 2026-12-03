@@ -92,15 +92,19 @@ def get_turbine_types(turbine_library="local", print_out=True, filter_=True):
             + "but must be 'local' or 'oedb'."
         )
     if filter_:
-        cp_curves_df = df.loc[df["has_cp_curve"].fillna(False)][
+        cp_curves_df = df.loc[df["has_cp_curve"].eq(True)][
             ["manufacturer", "turbine_type", "has_cp_curve"]
         ]
-        p_curves_df = df.loc[df["has_power_curve"].fillna(False)][
+        p_curves_df = df.loc[df["has_power_curve"].eq(True)][
             ["manufacturer", "turbine_type", "has_power_curve"]
         ]
         curves_df = pd.merge(
             p_curves_df, cp_curves_df, how="outer", sort=True
-        ).fillna(False)
+        )
+        curve_columns = ["has_power_curve", "has_cp_curve"]
+        curves_df[curve_columns] = (
+            curves_df[curve_columns].eq(True).fillna(False).astype(bool)
+        )
     else:
         curves_df = df[
             ["manufacturer", "turbine_type", "has_power_curve", "has_cp_curve"]
