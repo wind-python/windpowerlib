@@ -1,5 +1,14 @@
 v0.2.3 (Month Day, Year)
 ++++++++++++++++++++++++++++++
 
+Bug fixes
+#########
+
+* Normalize turbine curve availability flags explicitly as booleans to avoid
+  pandas downcasting warnings in ``get_turbine_types``
+  (`issue 143 <https://github.com/wind-python/windpowerlib/issues/143>`_).
+
 Contributors
 ############
+
+* adrianocortezz
