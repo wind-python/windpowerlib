@@ -7,8 +7,11 @@ SPDX-License-Identifier: MIT
 
 import os
 
+import numpy as np
+import pandas as pd
 import pytest
 
+from windpowerlib import power_output
 from windpowerlib.tools import WindpowerlibUserWarning
 from windpowerlib.wind_turbine import (
     WindTurbine,
@@ -92,6 +95,39 @@ class TestWindTurbine:
             "parameter are mutually exclusive.",
         ):
             e_t_1.to_group(5, 3000)
+
+    def test_power_curve_is_sorted_by_wind_speed(self):
+        """Power (coefficient) curves must be sorted by wind speed.
+
+        Unsorted curves silently lead to wrong power output as
+        :py:func:`numpy.interp` requires increasing wind speeds.
+        """
+        wind_speeds = [25.0, 20.0, 15.0, 10.0, 5.0, 0.0]
+        power_values = [0.0, 2e6, 2e6, 1.5e6, 2e5, 0.0]
+        cp_values = [0.1, 0.15, 0.3, 0.45, 0.4, 0.0]
+        turbine = WindTurbine(
+            hub_height=100,
+            rotor_diameter=80,
+            nominal_power=2e6,
+            path=None,
+            power_curve=pd.DataFrame(
+                {"wind_speed": wind_speeds, "value": power_values}
+            ),
+            power_coefficient_curve={
+                "wind_speed": wind_speeds,
+                "value": cp_values,
+            },
+        )
+        assert turbine.power_curve["wind_speed"].is_monotonic_increasing
+        assert turbine.power_coefficient_curve[
+            "wind_speed"
+        ].is_monotonic_increasing
+        # linear interpolation of the given value pairs
+        assert power_output.power_curve(
+            np.array([7.5]),
+            turbine.power_curve["wind_speed"],
+            turbine.power_curve["value"],
+        ) == pytest.approx(np.array([8.5e5]))
 
     def test_create_unphysical_turbine(self):
         err_msg = "1/2rotor_diameter cannot be greater than hub_height"
