@@ -198,7 +198,9 @@ class WindTurbine(object):
                 )
             # sort power (coefficient) curve by wind speed
             if isinstance(self.power_curve, pd.DataFrame):
-                self.power_curve.sort_values(by="wind_speed")
+                self.power_curve = self.power_curve.sort_values(
+                    by="wind_speed"
+                ).reset_index(drop=True)
             elif self.power_curve is not None:
                 msg = (
                     "Type of power curve of {} is {} but should be "
@@ -208,7 +210,11 @@ class WindTurbine(object):
                     msg.format(self.__repr__(), type(self.power_curve))
                 )
             if isinstance(self.power_coefficient_curve, pd.DataFrame):
-                self.power_coefficient_curve.sort_values(by="wind_speed")
+                self.power_coefficient_curve = (
+                    self.power_coefficient_curve.sort_values(
+                        by="wind_speed"
+                    ).reset_index(drop=True)
+                )
             elif self.power_coefficient_curve is not None:
                 msg = (
                     "Type of power coefficient curve of {} is {} but "
