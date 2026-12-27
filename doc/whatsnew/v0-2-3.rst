@@ -1,5 +1,11 @@
 v0.2.3 (Month Day, Year)
 ++++++++++++++++++++++++++++++
 
+* Fixed sorting of power and power coefficient curves in
+  :class:`~.wind_turbine.WindTurbine`. The sorting by wind speed was never
+  applied, so user defined curves that are not already sorted by ascending
+  wind speed resulted in a wrong power output without any warning.
+
 Contributors
 ############
+ * Jan Rusak
